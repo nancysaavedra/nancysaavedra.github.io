@@ -125,14 +125,14 @@
 
     <div class="spa-card">
         <div class="header">
-            <h1>Nancy Masajes</h1>
+            <h1>Serenity Spa</h1>
             <p>Validación de Gift Card</p>
         </div>
 
         <form id="giftForm" onsubmit="return false;">
             <div class="form-group">
                 <label for="cardId">Card ID</label>
-                <input type="text" disabled id="cardId" readonly value="Cargando...">
+                <input type="text" id="cardId" readonly value="Cargando...">
             </div>
 
             <div class="form-group">
@@ -142,7 +142,7 @@
 
             <div class="form-group">
                 <label for="cardExpires">Expiration Date</label>
-                <input type="text" disabled id="cardExpires" readonly value="Cargando...">
+                <input type="text" id="cardExpires" readonly value="Cargando...">
             </div>
         </form>
 
@@ -171,4 +171,102 @@
             cardIdInput.value = giftId;
 
             try {
-                //
+                // 2. Fetch db.json from the same directory
+                const response = await fetch('./db.json');
+                if (!response.ok) {
+                    throw new Error('No se pudo cargar la base de datos.');
+                }
+
+                const cards = await response.json();
+
+                // 3. Match URL parameter 'gift' with 'ID' field
+                const card = cards.find(item => item.ID === giftId);
+
+                if (!card) {
+                    cardExpiresInput.value = 'No encontrada';
+                    setStatus('Esta giftcard no es valida ❌', 'status-invalid');
+                    return;
+                }
+
+                // Display expiration date with Chilean Time label
+                cardExpiresInput.value = `${card.expires} Chilean Time (America/Santiago)`;
+
+                // 4. Parse expiration date in America/Santiago timezone
+                const expirationTimestamp = parseSantiagoDateToTimestamp(card.expires);
+                
+                // Subtract 1 hour (3,600,000 ms) for the 1-hour massage duration buffer
+                const oneHourInMs = 60 * 60 * 1000;
+                const effectiveDeadline = expirationTimestamp - oneHourInMs;
+                const now = Date.now();
+
+                // 5. Evaluate date and status
+                if (now > effectiveDeadline) {
+                    // Date has passed (or less than 1 hour remains)
+                    setStatus('Esta giftcard no es valida ❌', 'status-invalid');
+                } else {
+                    // Date is valid, check card status field
+                    const statusUpper = (card.status || '').toUpperCase();
+
+                    if (statusUpper === 'VALID') {
+                        setStatus('La giftcard es valida ✅', 'status-valid');
+                    } else if (statusUpper === 'USED') {
+                        setStatus('Esta giftcard ya fue usada ⚠️', 'status-used');
+                    } else {
+                        setStatus('Esta giftcard no es valida ❌', 'status-invalid');
+                    }
+                }
+
+            } catch (error) {
+                console.error(error);
+                cardExpiresInput.value = 'Error';
+                setStatus('Error al consultar la tarjeta ⚠️', 'status-used');
+            }
+
+            // Helper to update status UI
+            function setStatus(message, cssClass) {
+                cardStatusDiv.textContent = message;
+                cardStatusDiv.className = `status-box ${cssClass}`;
+            }
+
+            /**
+             * Converts a string like "2026/12/25 23:59:59" into an exact UTC timestamp
+             * assuming the wall-clock time is in America/Santiago (handles DST automatically).
+             */
+            function parseSantiagoDateToTimestamp(dateStr) {
+                // Normalize slashes to dashes: "2026-12-25 23:59:59"
+                const normalized = dateStr.replace(/\//g, '-');
+                const [datePart, timePart] = normalized.split(' ');
+                const [year, month, day] = datePart.split('-').map(Number);
+                const [hour, minute, second] = (timePart || '00:00:00').split(':').map(Number);
+
+                // Create an initial UTC guess
+                const utcGuess = Date.UTC(year, month - 1, day, hour, minute, second);
+
+                // Find what time that UTC guess corresponds to in America/Santiago
+                const formatter = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'America/Santiago',
+                    year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit',
+                    hour12: false
+                });
+
+                const parts = formatter.formatToParts(new Date(utcGuess));
+                const getPart = (type) => Number(parts.find(p => p.type === type).value);
+
+                const santiagoAsUtc = Date.UTC(
+                    getPart('year'),
+                    getPart('month') - 1,
+                    getPart('day'),
+                    getPart('hour') === 24 ? 0 : getPart('hour'),
+                    getPart('minute'),
+                    getPart('second')
+                );
+
+                // Adjust by the exact timezone offset difference
+                const offset = santiagoAsUtc - utcGuess;
+                return utcGuess - offset;
+            }
+        });
+    </script>
+</body>
+</html>
