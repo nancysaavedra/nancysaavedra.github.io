@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación de Gift Card - Relax Spa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Relaxing spa background image with soft overlay */
+            background: linear-gradient(rgba(28, 38, 33, 0.55), rgba(28, 38, 33, 0.55)),
+                        url('https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+            padding: 20px;
+        }
+
+        .spa-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            max-width: 480px;
+            width: 100%;
+            padding: 40px 35px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            color: #2c4c3b;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: #6b7c73;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #5a6d63;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d4dfd9;
+            border-radius: 8px;
+            background-color: #f7faf8;
+            color: #2c3e35;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .status-box {
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 1rem;
+            text-align: center;
+            border: 1px solid #d4dfd9;
+            background-color: #f7faf8;
+            color: #2c3e35;
+            transition: all 0.3s ease;
+        }
+
+        /* Status States */
+        .status-valid {
+            background-color: #e8f5e9;
+            border-color: #a5d6a7;
+            color: #1b5e20;
+        }
+
+        .status-invalid {
+            background-color: #ffebee;
+            border-color: #ef9a9a;
+            color: #b71c1c;
+        }
+
+        .status-used {
+            background-color: #fff8e1;
+            border-color: #ffe082;
+            color: #f57f17;
+        }
+
+        .footer-note {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #82948b;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="spa-card">
+        <div class="header">
+            <h1>Nancy Masajes</h1>
+            <p>Validación de Gift Card</p>
+        </div>
+
+        <form id="giftForm" onsubmit="return false;">
+            <div class="form-group">
+                <label for="cardId">Card ID</label>
+                <input type="text" disabled id="cardId" readonly value="Cargando...">
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <div id="cardStatus" class="status-box">Verificando estado...</div>
+            </div>
+
+            <div class="form-group">
+                <label for="cardExpires">Expiration Date</label>
+                <input type="text" disabled id="cardExpires" readonly value="Cargando...">
+            </div>
+        </form>
+
+        <div class="footer-note">
+            * La vigencia considera 1 hora de margen previo al cierre para la realización del masaje (Hora Chile / America/Santiago).
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const cardIdInput = document.getElementById('cardId');
+            const cardStatusDiv = document.getElementById('cardStatus');
+            const cardExpiresInput = document.getElementById('cardExpires');
+
+            // 1. Get the 'gift' parameter from the URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const giftId = urlParams.get('gift');
+
+            if (!giftId) {
+                cardIdInput.value = 'No especificado';
+                cardExpiresInput.value = '-';
+                setStatus('Esta giftcard no es valida ❌', 'status-invalid');
+                return;
+            }
+
+            cardIdInput.value = giftId;
+
+            try {
+                //
