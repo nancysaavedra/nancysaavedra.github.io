@@ -1,32 +1,22 @@
 [
     {
-        "ID": 1,
-        "Codigo": "7c45e35ac997793c6efcd0b3f26fc7b7",
-        "Estado": "ya fue utilizado",
-        "Expira": "2022/10/25 23:59:59"
+        "ID": "802cddda-2716-46a6-8f53-9c145c378bc6",
+        "status": "VALID",
+        "expires": "2026/12/25 23:59:59"
     },
     {
-        "ID": 2,
-        "Codigo": "33ff778e29469c89a53f1a9243fe8d7d",
-        "Estado": "ya fue utilizado",
-        "Expira": "2023/12/31 23:59:59"
+        "ID": "cf0fd59f-665a-4a65-b7ae-981bed02f3b5",
+        "status": "VALID",
+        "expires": "2026/12/25 23:59:59"
     },
     {
-        "ID": 3,
-        "Codigo": "5564986b5bd2b099c96c541821ad7971",
-        "Estado": "ya fue utilizado",
-        "Expira": "2023/12/31 23:59:59"
+        "ID": "705704ec-5704-4e6d-a6b0-2f547e17ecbd",
+        "status": "VALID",
+        "expires": "2026/12/25 23:59:59"
     },
     {
-        "ID": 4,
-        "Codigo": "ba2a5a936361e77decf8612f2d266705",
-        "Estado": "ya fue utilizado",
-        "Expira": "2023/12/31 23:59:59"
-    },
-    {
-        "ID": 5,
-        "Codigo": "9ea147cc51ecd1e4206b8612fabc342c",
-        "Estado": "Valido ✅",
-        "Expira": "2027/11/27 23:59:59"
+        "ID": "09ef1377-67f2-4b3d-a865-dcc6384e2c8d",
+        "status": "VALID",
+        "expires": "2026/12/25 23:59:59"
     }
 ]
